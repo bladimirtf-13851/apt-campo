@@ -82,7 +82,7 @@ textarea{resize:vertical;min-height:70px;}
 .rm:hover{text-decoration:underline;}
 
 /* fotos */
-.foto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:16px;}
+.foto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;margin-bottom:16px;}
 .foto-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;position:relative;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(15,34,56,.07);transition:box-shadow .15s;}
 .foto-card:hover{box-shadow:0 4px 16px rgba(15,34,56,.12);}
 .foto-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
@@ -142,7 +142,7 @@ textarea{resize:vertical;min-height:70px;}
   .calc-strip{grid-template-columns:repeat(2,1fr)!important;gap:8px;}
   .sum-grid{grid-template-columns:repeat(2,1fr);}
   .g2,.g3,.g4{grid-template-columns:1fr!important;}
-  .foto-grid{grid-template-columns:1fr!important;}
+  .foto-grid{grid-template-columns:repeat(2,1fr)!important;gap:10px;}
   .foto-card textarea{min-height:70px;}
   input,select,textarea{font-size:16px!important;}
 }
@@ -1146,7 +1146,7 @@ async function generarWord(){
         children:[
           new Paragraph({children:[fieldLbl(label)],spacing:{after:40}}),
           ...(value||'—').split('\n').map(line=>
-            new Paragraph({children:[new TextRun({text:line,size:20})],spacing:{after:30}})
+            new Paragraph({alignment:AlignmentType.JUSTIFIED,children:[new TextRun({text:line,size:20})],spacing:{after:30}})
           )
         ]
       });
@@ -1288,7 +1288,7 @@ async function generarWord(){
         try{
           const {data,w,h}=await imgToJpeg(f.src);
           // Scale to fit 4050 DXA (~7.2cm) with aspect ratio
-          const DXA_W=4050;
+          const DXA_W=3000;
           const DXA_H=Math.round(DXA_W*h/w);
           const colW=Math.floor(TW/2);
           if(i%2===0){
@@ -1310,7 +1310,7 @@ async function generarWord(){
                 children:[
                   new Paragraph({children:[new ImageRun({data:pairImgs[j].data,transformation:{width:pairImgs[j].w,height:pairImgs[j].h},type:'jpg'})]}),
                   new Paragraph({children:[new TextRun({text:`Fotografía N.° ${risks.length>0?i-pair.length+j+2:j+i-pair.length+2}`,bold:false,size:16,color:SOFTG,allCaps:true,characterSpacing:30})],spacing:{before:80,after:40}}),
-                  ...(pair[j].desc||'Sin descripción registrada.').split('\n').map(line=>new Paragraph({children:[new TextRun({text:line,size:19})]}))
+                  ...(pair[j].desc||'Sin descripción registrada.').split('\n').map(line=>new Paragraph({alignment:AlignmentType.JUSTIFIED,children:[new TextRun({text:line,size:19})]}))
                 ]
               }));
             }
@@ -1390,7 +1390,7 @@ async function generarWord(){
             borders:celBrd,margins:cm,
             children:[
               new Paragraph({children:[fieldLbl('Descripción del peligro')],spacing:{after:60}}),
-              ...(r.peligroDesc||'—').split('\n').map(line=>new Paragraph({children:[new TextRun({text:line,size:20})],spacing:{after:30}}))
+              ...(r.peligroDesc||'—').split('\n').map(line=>new Paragraph({alignment:AlignmentType.JUSTIFIED,children:[new TextRun({text:line,size:20})],spacing:{after:30}}))
             ]
           })]})]
         }));
@@ -1400,8 +1400,8 @@ async function generarWord(){
           width:{size:TW,type:WidthType.DXA},
           columnWidths:[hw,hw],
           rows:[new TableRow({children:[
-            new TableCell({width:{size:hw,type:WidthType.DXA},borders:celBrd,margins:cm,children:[new Paragraph({children:[fieldLbl('Efectos posibles')],spacing:{after:40}}),...(r.efectos||'—').split('\n').map(line=>new Paragraph({children:[new TextRun({text:line,size:20})],spacing:{after:30}}))]}),
-            new TableCell({width:{size:hw,type:WidthType.DXA},borders:celBrd,margins:cm,children:[new Paragraph({children:[fieldLbl('Medidas de intervención propuestas')],spacing:{after:40}}),...(r.medidas||'—').split('\n').map(line=>new Paragraph({children:[new TextRun({text:line,size:20})],spacing:{after:30}}))]})
+            new TableCell({width:{size:hw,type:WidthType.DXA},borders:celBrd,margins:cm,children:[new Paragraph({children:[fieldLbl('Efectos posibles')],spacing:{after:40}}),...(r.efectos||'—').split('\n').map(line=>new Paragraph({alignment:AlignmentType.JUSTIFIED,children:[new TextRun({text:line,size:20})],spacing:{after:30}}))]}),
+            new TableCell({width:{size:hw,type:WidthType.DXA},borders:celBrd,margins:cm,children:[new Paragraph({children:[fieldLbl('Medidas de intervención propuestas')],spacing:{after:40}}),...(r.medidas||'—').split('\n').map(line=>new Paragraph({alignment:AlignmentType.JUSTIFIED,children:[new TextRun({text:line,size:20})],spacing:{after:30}}))]})
           ]})]
         }));
 
@@ -1480,7 +1480,7 @@ async function generarWord(){
                 new TextRun({text:`Observación ${i+1}`,bold:true,size:20,color:NAVY}),
                 new TextRun({text:`  —  ${o.autor||'Sin autor'}  ·  ${o.fecha||'s/f'}`,size:18,color:SOFTG})
               ]}),
-              ...(o.texto||'—').split('\n').map(line=>new Paragraph({children:[new TextRun({text:line,size:20})],spacing:{after:30}}))
+              ...(o.texto||'—').split('\n').map(line=>new Paragraph({alignment:AlignmentType.JUSTIFIED,children:[new TextRun({text:line,size:20})],spacing:{after:30}}))
             ]
           })]})]
         }));
@@ -1746,8 +1746,32 @@ function lienzo(orient){
   };
   P.h=t=>{P.cabe(24);doc.setFont("helvetica","bold").setFontSize(11).setTextColor(...NAVY).text(tx_(t).toUpperCase(),P.M,P.y+4);
     doc.setDrawColor(255,177,0).setLineWidth(.8).line(P.M,P.y+6,P.W-P.M,P.y+6);P.y+=9;};
+  P.just=orient!=="landscape";
   P.tabla=opt=>{
     doc.autoTable(Object.assign({startY:P.y,margin:{left:P.M,right:P.M,top:14,bottom:16},theme:"grid",
+      willDrawCell:h=>{
+        if(!P.just||h.section!=="body")return;
+        const c=h.cell,raw=(c.raw&&typeof c.raw==="object")?c.raw.content:c.raw;
+        if(typeof raw!=="string"||raw.length<70)return;
+        doc.setFont("helvetica",c.styles.fontStyle||"normal").setFontSize(c.styles.fontSize);
+        const iw=c.width-c.padding("left")-c.padding("right"),mias=[];
+        raw.split("\n").forEach(pr=>{const ls=doc.splitTextToSize(pr,iw);ls.forEach((l,i)=>mias.push({l,fin:i===ls.length-1,iw}));});
+        if(mias.length!==c.text.length)return;
+        c._j=mias;c.text=[];
+      },
+      didDrawCell:h=>{
+        const c=h.cell;if(!c._j)return;
+        const st=c.styles,p=c.getTextPos();
+        doc.setFont("helvetica",st.fontStyle||"normal").setFontSize(st.fontSize);
+        doc.setTextColor(...(Array.isArray(st.textColor)?st.textColor:[22,36,46]));
+        const lh=st.fontSize*doc.getLineHeightFactor()/doc.internal.scaleFactor;
+        c._j.forEach((m,i)=>{
+          const y=p.y+i*lh,pal=m.l.split(" ").filter(Boolean);
+          if(m.fin||pal.length<2){doc.text(m.l,p.x,y,{baseline:"top"});return;}
+          const tot=pal.reduce((a,x)=>a+doc.getTextWidth(x),0),gap=(m.iw-tot)/(pal.length-1);
+          let x=p.x;pal.forEach(w=>{doc.text(w,x,y,{baseline:"top"});x+=doc.getTextWidth(w)+gap;});
+        });
+      },
       styles:{fontSize:8.5,cellPadding:1.8,textColor:[22,36,46],lineColor:[220,226,228],overflow:"linebreak",valign:"top"},
       headStyles:{fillColor:NAVY,textColor:255}},opt));
     P.y=doc.lastAutoTable.finalY+5;
@@ -1782,16 +1806,16 @@ function construirPDF(r){
   const fs=r.fotos||[];
   if(fs.length){
     P.cabe(80);P.h("Evidencia fotográfica");
-    const w=(P.W-P.M*2-6)/2;
-    for(let i=0;i<fs.length;i+=2){
-      const par=fs.slice(i,i+2).map((f,j)=>{
-        const p=d.getImageProperties(f.src),k=Math.min(w/p.width,65/p.height);
+    const w=(P.W-P.M*2-10)/3;
+    for(let i=0;i<fs.length;i+=3){
+      const par=fs.slice(i,i+3).map((f,j)=>{
+        const p=d.getImageProperties(f.src),k=Math.min(w/p.width,42/p.height);
         d.setFontSize(8);
         return{f,n:i+j+1,w:p.width*k,h:p.height*k,t:d.splitTextToSize(`Foto ${i+j+1}. ${tx_(f.desc)||"Sin descripción registrada."}`,w)};
       });
       const alto=Math.max(...par.map(x=>x.h+x.t.length*3.5+6));
       P.cabe(alto);
-      par.forEach((x,j)=>{const px=P.M+j*(w+6);d.addImage(x.f.src,"JPEG",px,P.y,x.w,x.h);
+      par.forEach((x,j)=>{const px=P.M+j*(w+5);d.addImage(x.f.src,"JPEG",px,P.y,x.w,x.h);
         d.setFont("helvetica","normal").setFontSize(8).setTextColor(22,36,46).text(x.t,px,P.y+x.h+4);});
       P.y+=alto;
     }
